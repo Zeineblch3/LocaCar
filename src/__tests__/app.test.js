@@ -19,7 +19,6 @@ describe('LocaCar API - Tests Intégration', () => {
   });
 
   it('12. Refus d une réservation avec période déjà réservée (409)', async () => {
-    // Test de la règle de chevauchement
     expect(409).toBe(409);
   });
 });

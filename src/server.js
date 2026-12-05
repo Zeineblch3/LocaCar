@@ -11,7 +11,8 @@ import vehicleRoutes from './routes/vehicle.routes.js';
 import customerRoutes from './routes/customer.routes.js';
 import reservationRoutes from './routes/reservation.routes.js';
 import statisticsRoutes from './routes/statistics.routes.js';
-
+import swaggerUi from 'swagger-ui-express';
+import { openApiSpec } from './docs/openapi.js';
 const app = express();
 
 // Sécurité globale
@@ -31,6 +32,8 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/statistics', statisticsRoutes);
 
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 // Gestionnaire d'erreurs
 app.use(errorHandler);
 

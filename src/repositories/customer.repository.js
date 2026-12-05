@@ -10,6 +10,12 @@ export const CustomerRepository = {
       include: { user: true, reservations: true }
     });
   },
+  async create(data) {
+    return await prisma.customer.create({
+      data,
+      include: { user: true }
+    });
+  },
   async update(id, data) {
     return await prisma.customer.update({ where: { id: Number(id) }, data });
   },

@@ -14,7 +14,6 @@ export const AuthController = {
 
       const hashedPassword = await hashPassword(password);
 
-      // Règle de sécurité : le rôle public est obligatoirement CLIENT
       const user = await prisma.user.create({
         data: {
           name,
@@ -57,7 +56,6 @@ export const AuthController = {
       const accessToken = generateAccessToken(user);
       const refreshToken = generateRefreshToken(user);
 
-      // Enregistrement du refresh token en base
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
       await prisma.refreshToken.create({
         data: {
@@ -69,7 +67,7 @@ export const AuthController = {
 
       res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
-        secure: false, // true en production avec HTTPS
+        secure: false, 
         sameSite: 'strict',
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
