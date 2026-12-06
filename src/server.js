@@ -37,8 +37,10 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 // Gestionnaire d'erreurs
 app.use(errorHandler);
 
-app.listen(ENV.PORT, () => {
-  console.log(`Serveur LocaCar démarré sur le port ${ENV.PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(ENV.PORT, () => {
+    console.log(`Serveur LocaCar démarré sur le port ${ENV.PORT}`);
+  });
+}
 
 export default app;

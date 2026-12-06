@@ -108,3 +108,4 @@ Les opérations critiques combinant plusieurs vérifications et écritures (cré
 ## Commandes d'exécution des tests
 
 * **Tests manuels :** importer `postman/locacar-api.postman_collection.json` dans Postman ou consulter `http://localhost:3000/api-docs`.
+* **Tests automatisés avec Vitest :** `npx vitest run`
