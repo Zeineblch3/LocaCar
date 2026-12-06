@@ -19,7 +19,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     const suffix = `${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     clientEmail = `client_${suffix}@locacar.test`;
 
-    // Connexion admin préalable pour les tests nécessitant le rôle ADMIN
     const adminRes = await request(app)
       .post('/api/auth/login')
       .send({
@@ -33,7 +32,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
   });
 
   afterAll(async () => {
-    // Nettoyage optionnel des données créées pendant les tests pour garder la base propre
     try {
       if (createdReservationId) {
         await prisma.reservation.deleteMany({ where: { id: createdReservationId } });
@@ -51,19 +49,16 @@ describe('LocaCar API - Suite de tests d intégration', () => {
         await prisma.user.deleteMany({ where: { email: clientEmail } });
       }
     } catch {
-      // Ignorer si certains modèles/noms diffèrent
     } finally {
       await prisma.$disconnect();
     }
   });
 
-  // 1. Disponibilité de l'API
   it('1. Disponibilité de l API (Swagger / route accessible)', async () => {
     const res = await request(app).get('/api-docs/');
     expect([200, 301, 302]).toContain(res.status);
   });
 
-  // 2. Inscription d'un client (avec anti mass-assignment sur le rôle)
   it('2. Inscription d un client avec données valides (201) et rôle CLIENT forcé', async () => {
     const suffix = `${Date.now()}_${Math.floor(Math.random() * 1000)}`;
     const res = await request(app)
@@ -76,7 +71,7 @@ describe('LocaCar API - Suite de tests d intégration', () => {
         lastName: 'Test',
         phone: '22112233',
         driverLicense: `LIC-${suffix}`,
-        role: 'ADMIN', // Tentative d'escalade de privilèges ignorée ou rejetée
+        role: 'ADMIN', 
       });
 
     expect(res.status).toBe(201);
@@ -89,7 +84,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     }
   });
 
-  // 3. Authentification
   it('3. Authentification : connexion réussie (200) et rejet mauvais mot de passe (401)', async () => {
     const okRes = await request(app)
       .post('/api/auth/login')
@@ -117,7 +111,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     expect(badRes.status).toBe(401);
   });
 
-  // 4. Accès autorisés et refusés selon les rôles
   it('4. Contrôle des rôles : refus CLIENT (403) et autorisation ADMIN (201) sur création agence', async () => {
     const suffix = `${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
@@ -150,7 +143,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     expect(createdAgencyId).toBeDefined();
   });
 
-  // 5. Création et validation d'un véhicule
   it('5. Validation véhicule invalide (400) puis création véhicule valide (201)', async () => {
     const suffix = `${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
@@ -159,7 +151,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         brand: 'Toyota',
-        // model manquant ou dailyPrice invalide
         dailyPrice: -50,
         agencyId: createdAgencyId,
       });
@@ -184,9 +175,7 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     expect(createdVehicleId).toBeDefined();
   });
 
-  // 6. Création d'une réservation
   it('6. Création d une réservation valide (201)', async () => {
-    // Récupération d'un customerId si non déjà stocké
     if (!createdCustomerId) {
       const customersRes = await request(app)
         .get('/api/customers')
@@ -212,7 +201,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     expect(createdReservationId).toBeDefined();
   });
 
-  // 7. Refus d'une réservation incompatible (chevauchement de dates)
   it('7. Refus d une réservation avec période chevauchante (409)', async () => {
     const res = await request(app)
       .post('/api/reservations')
@@ -227,7 +215,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     expect(res.status).toBe(409);
   });
 
-  // 8. Annulation d'une réservation
   it('8. Annulation d une réservation existante (200)', async () => {
     const res = await request(app)
       .patch(`/api/reservations/${createdReservationId}/cancel`)
@@ -240,7 +227,6 @@ describe('LocaCar API - Suite de tests d intégration', () => {
     }
   });
 
-  // 9. Réponses HTTP des cas d'erreur
   it('9. Vérification des codes HTTP d erreur (401 sans token, 404 ressource inexistante)', async () => {
     const unauthRes = await request(app).get('/api/reservations');
     expect(unauthRes.status).toBe(401);
