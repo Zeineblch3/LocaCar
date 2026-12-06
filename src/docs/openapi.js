@@ -466,6 +466,38 @@ export const openApiSpec = {
           404: { description: 'Réservation introuvable' }
         }
       }
+    },
+    '/statistics/general': {
+      get: {
+        tags: ['Statistics'],
+        summary: 'Statistiques générales de la plateforme',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Statistiques générales' },
+          401: { description: 'Non authentifié' },
+          403: { description: 'Accès réservé aux administrateurs' }
+        }
+      }
+    },
+    '/statistics/reservations': {
+      get: {
+        tags: ['Statistics'],
+        summary: 'Statistiques des réservations par année',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          {
+            name: 'year',
+            in: 'query',
+            required: false,
+            schema: { type: 'integer', example: 2026 }
+          }
+        ],
+        responses: {
+          200: { description: 'Statistiques annuelles des réservations' },
+          401: { description: 'Non authentifié' },
+          403: { description: 'Accès réservé aux administrateurs' }
+        }
+      }
     }
   }
 };

@@ -4,7 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { ENV } from './config/env.js';
 import { errorHandler } from './middlewares/errorHandler/error.middleware.js';
-
+//http://localhost:3000/api-docs
 import authRoutes from './routes/auth.routes.js';
 import agencyRoutes from './routes/agency.routes.js';
 import vehicleRoutes from './routes/vehicle.routes.js';
@@ -34,7 +34,6 @@ app.use('/api/statistics', statisticsRoutes);
 
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
-// Gestionnaire d'erreurs
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
